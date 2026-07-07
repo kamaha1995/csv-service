@@ -18,10 +18,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.util.ResourceUtils;
+
 
 @SpringBootTest
-@AutoConfigureMockMvc // MockMvc automatisch konfigurieren
+@AutoConfigureMockMvc
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class CsvControllerIntegrationTest {
     @Autowired
@@ -30,33 +30,9 @@ class CsvControllerIntegrationTest {
     @Value("${app.primary-input.path}")
     private String csvPath;
 
-    private Path csvFilePath;
-
     @BeforeAll
     void setup() throws Exception {
-        // Den Pfad in einen Path umwandeln
-        // csvFilePath = Paths.get(csvPath);
-        csvFilePath = Paths.get(ResourceUtils.getURL(csvPath).toURI());
-        // Den übergeordneten Ordner erstellen, falls er noch nicht existiert
-        Path parentDir = csvFilePath.getParent();
-        if (parentDir != null && !Files.exists(parentDir)) {
-            Files.createDirectories(parentDir);
-        }
-
-        // Die CSV-Datei schreiben
-        String csvContent = "alpha,beta,gamma\nviolet,finden,noon\ntomate,sechs,grass\nwolf,soft,drive";
-        Files.write(csvFilePath, csvContent.getBytes());
-
-        System.out.println("CSV-Datei erstellt: " + csvFilePath.toAbsolutePath());
-        System.out.println("Die Datei ist vorhanden: " + Files.exists(csvFilePath));
-    }
-
-    @AfterAll
-    void cleanup() throws IOException {
-        // Nach den Tests aufräumen
-        if (csvFilePath != null && Files.exists(csvFilePath)) {
-            Files.delete(csvFilePath);
-        }
+        System.out.println("CSV path configured: " + csvPath);
     }
 
     @Test
